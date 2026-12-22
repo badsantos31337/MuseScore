@@ -145,3 +145,5 @@ void NotationContext::onInit(const IApplication::RunMode&)
     m_commandController->init();
     m_sceneCommandController->init();
 }
+
+// CI experiment: touch one file to measure a warm ccache build
