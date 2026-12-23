@@ -22,6 +22,7 @@
 
 #include "appshellmodule.h"
 
+#include <QGuiApplication>
 #include <QQmlEngine>
 #include <string>
 
