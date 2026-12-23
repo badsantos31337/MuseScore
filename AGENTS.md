@@ -30,15 +30,10 @@ never update `vtest/reference` just to make the check pass.
   `adr/` (commands: 00101-00116, engraving layout and file format: `adr/mss/`).
   Read the ADR for the area you change.
 
-## What reviewers ask for most
+## What reviewers ask for and the code doesn't show
 
-- Look for an existing helper first: `staff2track()` and `track2staff()` instead of
-  `* VOICES`, `toNote()` and friends instead of casts, the utils of the module.
-- Score files: write enums by name through `TConv`, never as int. A changed default
-  or property also needs the read path for older files (`src/engraving/rw`, `compat`).
-- Tests: `ASSERT_*` for a pointer you then use, right after you get it; `EXPECT_*`
-  for the rest. Delete test files nothing loads.
-- Check iterators and pointers from lookups before use; log an error you swallow.
-- `reserve()` a vector of known size; no copies in range-for.
-- Names say what the function does, with the unit where there is one.
+- Look for an existing helper first, in the module's utils and in `muse/framework`.
+- A changed default or property in the score format also needs the read path for
+  older files (`src/engraving/rw`, `src/engraving/compat`).
+- Delete test files nothing loads.
 - Every changed line serves the purpose of the pull request.
