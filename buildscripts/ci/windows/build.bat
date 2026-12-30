@@ -8,6 +8,7 @@ SET CRASH_LOG_SERVER_URL=
 SET BUILD_CRASHPAD_CLIENT=OFF
 SET BUILD_WIN_PORTABLE=OFF
 SET DEBUG_INFO=ON
+SET FLAVOUR=release
 
 :GETOPTS
 IF "%~1" == "" GOTO ENDOPTS
@@ -16,6 +17,7 @@ IF /I "%~1" == "--build_mode"    ( SET "BUILD_MODE=%~2" & GOTO NEXTOPT )
 IF /I "%~1" == "--crash_log_url" ( SET "CRASH_LOG_SERVER_URL=%~2" & SET "BUILD_CRASHPAD_CLIENT=ON" & GOTO NEXTOPT )
 IF /I "%~1" == "--portable"      ( SET "BUILD_WIN_PORTABLE=%~2" & GOTO NEXTOPT )
 IF /I "%~1" == "--debug_info"    ( SET "DEBUG_INFO=%~2" & GOTO NEXTOPT )
+IF /I "%~1" == "--flavour"       ( SET "FLAVOUR=%~2" & GOTO NEXTOPT )
 ECHO "Unknown parameter passed: %~1"
 EXIT /b 1
 :NEXTOPT
@@ -40,6 +42,7 @@ ECHO "BUILD_WIN_PORTABLE: %BUILD_WIN_PORTABLE%"
 SET PRESET=ci-windows
 IF /I "%BUILD_WIN_PORTABLE%" == "ON" SET PRESET=%PRESET%-portable
 IF /I "%DEBUG_INFO%" == "OFF" SET PRESET=%PRESET%-no-debug-info
+IF /I "%FLAVOUR%" == "checks" SET PRESET=ci-windows-checks
 
 bash ./buildscripts/ci/tools/make_revision_env.sh
 SET /p MUSESCORE_REVISION=<%ARTIFACTS_DIR%\env\build_revision.env

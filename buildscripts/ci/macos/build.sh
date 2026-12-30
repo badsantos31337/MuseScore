@@ -27,6 +27,7 @@ BUILD_MODE=""
 CRASH_REPORT_URL=""
 BUILD_CRASHPAD_CLIENT="OFF"
 DEBUG_INFO="ON"
+FLAVOUR="release" # release, checks
 
 while [[ "$#" -gt 0 ]]; do
     case $1 in
@@ -34,6 +35,7 @@ while [[ "$#" -gt 0 ]]; do
         --build_mode) BUILD_MODE="$2"; shift ;;
         --crash_log_url) CRASH_REPORT_URL="$2"; BUILD_CRASHPAD_CLIENT=ON; shift ;;
         --debug_info) DEBUG_INFO="$2"; shift ;;
+        --flavour) FLAVOUR="$2"; shift ;;
         *) echo "Unknown parameter passed: $1"; exit 1 ;;
     esac
     shift
@@ -53,6 +55,7 @@ MUSESCORE_REVISION=$(git rev-parse --short=7 HEAD)
 
 PRESET=ci-macos
 if [ "$DEBUG_INFO" == "OFF" ]; then PRESET=ci-macos-no-debug-info; fi
+if [ "$FLAVOUR" == "checks" ]; then PRESET=ci-macos-checks; fi
 
 cmake --version
 echo "ninja version $(ninja --version)"
