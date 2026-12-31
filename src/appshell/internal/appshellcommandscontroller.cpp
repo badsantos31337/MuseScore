@@ -474,3 +474,5 @@ muse::Ret AppshellCommandsController::toggleDock(const ToggleDockCommand& comman
     m_dockToggleRequested.send(name);
     return muse::make_ok();
 }
+
+namespace { [[maybe_unused]] int ccacheExpA0 = 0; }
