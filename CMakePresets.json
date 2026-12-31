@@ -258,10 +258,15 @@
         {
             "name": "ci-linux-appimage-checks",
             "displayName": "CI Linux AppImage checks",
+            "description": "The app with the sanitizers is too big for the default linker on arm64",
             "inherits": [
                 "ci-checks",
                 "ci-linux-appimage"
-            ]
+            ],
+            "cacheVariables": {
+                "CMAKE_EXE_LINKER_FLAGS": "-fuse-ld=lld",
+                "CMAKE_SHARED_LINKER_FLAGS": "-fuse-ld=lld"
+            }
         },
         {
             "name": "ci-backend",
