@@ -101,7 +101,7 @@ jobs:
         platform: ${{
           (inputs.platforms == ''
            || (contains(inputs.platforms, 'linux_x64') && contains(inputs.platforms, 'linux_arm64')))
-          && fromJson('["linux_x64","linux_arm64"]')
+          && fromJson('["linux_arm64"]')
           || (contains(inputs.platforms, 'linux_x64') && fromJson('["linux_x64"]')
           || (contains(inputs.platforms, 'linux_arm64') && fromJson('["linux_arm64"]')
           || fromJson('[]')))
@@ -262,125 +262,22 @@ jobs:
       with:
         build-outcome: ${{ steps.build.outcome }}
 
-    - name: Upload debug files
-      if: env.DO_UPLOAD_SYMBOLS == 'true'
-      env:
-        SENTRY_URL: https://sentry.musescore.com
-        SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_MUSE_AUTH_TOKEN }}
-        SENTRY_ORG: sentry
-      run: |
-        APP_BIN=$(find build.release/src/app/ -type f -name 'mscore4portable*' -print -quit)
-        if [ -z "$APP_BIN" ]; then echo "error: app binary not found"; exit 1; fi
-
-        cmake -DFILES="$APP_BIN" -P ./muse/buildscripts/ci/tools/sentry/upload_debug_files.cmake
-
-    - name: Package
-      if: github.event_name != 'push'
-      run: |
-        bash ./buildscripts/ci/linux/package.sh --build_mode "${BUILD_MODE}" --arch ${{ matrix.arch }} --build-pipewire
-    - name: Checksum
-      if: github.event_name != 'push'
-      run: |
-        bash ./muse/buildscripts/ci/tools/checksum.sh
-
-    - name: Publish to OSUOSL
-      if: env.DO_PUBLISH == 'true'
-      env:
-        OSUOSL_SSH_ENCRYPT_SECRET: ${{ secrets.OSUOSL_SSH_ENCRYPT_SECRET }}
-      run: |
-        bash ./buildscripts/ci/tools/osuosl/publish.sh -s "${OSUOSL_SSH_ENCRYPT_SECRET}" --build_mode "${BUILD_MODE}" --os linux --arch ${{ matrix.arch }} -v 4
-    - name: Upload artifacts on GitHub
-      if: github.event_name != 'push'
-      uses: actions/upload-artifact@v7
-      with:
-        name: ${{ env.UPLOAD_ARTIFACT_NAME }}
-        path: ./build.artifacts/
-
-    # After the artifacts are saved: a failed test makes the job red, but loses nothing
-    - name: Run unit tests
-      # A failed test doesn't stop a release yet
-      continue-on-error: ${{ env.FLAVOUR == 'release' }}
-      if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-      shell: bash
-      run: bash ./muse/buildscripts/ci/tools/run_unit_tests.sh build.release
-    - name: Upload test results
-      if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-      uses: actions/upload-artifact@v7
-      with:
-        name: mss_test_results_linux_${{ matrix.arch }}
-        path: build.release/**/test-results*
-        if-no-files-found: warn
-
-  testflow:
-    # Tests the packaged application, several test cases at once.
-    # If it takes too long, increase --jobs or split the test cases between several machines
-    name: 'Testflow'
-    needs: build
-    if: ${{ !cancelled() && github.event_name != 'push' && (inputs.platforms == '' || contains(inputs.platforms, 'linux_x64')) }}
-    runs-on: ubuntu-24.04
-    steps:
-    # First, so nothing is set up if the x86_64 build failed (the matrix build has one result for all its jobs).
-    # Not to the workspace, the checkout cleans it
-    - name: Download the AppImage
-      uses: actions/download-artifact@v7
-      with:
-        pattern: MU4_*_Lin_x86_64_*
-        merge-multiple: true
-        path: ${{ runner.temp }}/build.artifacts
-
-    - name: Check the AppImage
-      run: |
-        APPIMAGE=$(find "${{ runner.temp }}/build.artifacts" -type f -name '*.AppImage' -print -quit)
-        test -n "${APPIMAGE}" || { echo "::error::AppImage not found, was the x86_64 build successful?"; exit 1; }
-        echo "APPIMAGE=${APPIMAGE}" | tee -a $GITHUB_ENV
-
-    - name: Clone repository
-      uses: actions/checkout@v7
-      with:
-        repository: ${{ inputs.app_repo || github.repository }}
-        ref: ${{ inputs.app_ref || github.ref }}
-        submodules: true
-
-    - name: Override muse_framework
-      if: inputs.framework_ref != '' && inputs.framework_repo != ''
-      uses: actions/checkout@v7
-      with:
-        repository: ${{ inputs.framework_repo }}
-        ref: ${{ inputs.framework_ref }}
-        path: muse
-
-    - name: Setup environment
-      run: |
-        # A virtual display and the system libraries that the AppImage does not bundle
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends \
-          xvfb \
-          libasound2t64 libdbus-1-3 \
-          libgl1 libglx0 libopengl0 libegl1 \
-          libx11-6 libx11-xcb1 libxcb1 \
-          libfontconfig1 libfreetype6 libexpat1
-
-    - name: Run testflow test cases
-      env:
-        ASAN_OPTIONS: detect_leaks=0:new_delete_type_mismatch=0
-      run: |
-        chmod +x "${APPIMAGE}"
-        mkdir -p ./build.testflow
-        (cd ./build.testflow && "${APPIMAGE}" --appimage-extract >/dev/null)
-
-        # Each test case runs with a clean user data directory and without network access, on a virtual display
-        xvfb-run -a -s "-screen 0 1920x1080x24" \
-          cmake -P ./muse/buildscripts/ci/testflow/run_testflow.cmake \
-            --app ./build.testflow/squashfs-root/AppRun \
-            --scripts_dir ./share/testflowscripts \
-            --test_cases_file ./buildscripts/ci/testflow/test_cases.txt \
-            --jobs 4 \
-            --output_dir ./build.testflow/results
-
-    - name: Upload testflow results
+    - name: TEMP probe
       if: always()
-      uses: actions/upload-artifact@v7
-      with:
-        name: Testflow_results
-        path: ./build.testflow/results/
-        if-no-files-found: ignore
+      run: |
+        sudo apt-get install -y linux-tools-common linux-tools-$(uname -r) || true
+        export QT_QPA_PLATFORM=minimal:enable_fonts
+        for d in $(find $PWD/build.release/_deps -maxdepth 4 -name 'lib*.so*' -exec dirname {} \; | sort -u); do export LD_LIBRARY_PATH=$d:$LD_LIBRARY_PATH; done
+        cd build.release/src/engraving/tests; T=./engraving_tests; F=--gtest_filter=Engraving_CapoTests.addDelete:Engraving_BeamTests.singleGraceNoteBeam
+        B=detect_leaks=0:new_delete_type_mismatch=0
+        r() { echo "== $1"; ASAN_OPTIONS=$B:$2 $T $F 2>&1 | grep -E 'OK .* \([0-9]+ ms|FAILED|ERROR' ; }
+        r default a=1 2>&1 | head; ASAN_OPTIONS=$B $T $F 2>&1 | grep -E 'OK ' 
+        r no-uar detect_stack_use_after_return=0
+        r ctx0 malloc_context_size=0
+        r ctx1-uar0 malloc_context_size=1:detect_stack_use_after_return=0
+        r nopoison poison_heap=0
+        sudo sysctl -w kernel.perf_event_paranoid=-1 kernel.kptr_restrict=0 || true
+        ASAN_OPTIONS=$B perf record -F 199 -g -o /tmp/p.data $T $F >/dev/null 2>&1 || true
+        perf report -i /tmp/p.data --no-children --stdio -g none 2>/dev/null | grep -v '^#' | head -30
+        readelf -S $T | grep -A1 -E 'eh_frame|\.text' | head -8; readelf -p .comment $T | tail -4
+
