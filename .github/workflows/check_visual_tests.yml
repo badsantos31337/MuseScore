@@ -99,17 +99,17 @@ jobs:
         submodules: recursive
 
     - name: Restore ccache
-      uses: ./muse/.github/actions/ccache-restore
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-matrix
       with:
         flavour: vtests
 
     - name: Install Qt
-      uses: ./muse/.github/actions/install-qt
+      uses: badsantos31337/muse_framework/.github/actions/install-qt@ci/ccache-matrix
       with:
         host: linux
         arch: linux_gcc_64
         modules: 'qt5compat qtnetworkauth qtshadertools qtwebsockets'
-        cache: ${{ github.event_name != 'pull_request' }}
+        cache: ${{ github.event_name == 'push' }}
 
     - name: Setup environment
       run: |
@@ -122,7 +122,7 @@ jobs:
 
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped'
-      uses: ./muse/.github/actions/ccache-save
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-matrix
       with:
         build-outcome: ${{ steps.build.outcome }}
 
@@ -141,33 +141,24 @@ jobs:
     # Merges only fill the cache
     if: needs.setup.outputs.do_run == 'true' && github.event_name != 'push'
     steps:
-    # The reference commit can be older than the actions
-    - name: Clone repository
-      uses: actions/checkout@v7
-      with:
-        submodules: true
-    - name: Keep the actions of the current commit
-      run: |
-        mkdir -p .current && cp -R muse/.github/actions .current/actions
-    - name: Checkout reference commit
+    - name: Clone repository and checkout reference commit
       uses: actions/checkout@v7
       with:
         ref: ${{ needs.setup.outputs.reference_ref }}
         submodules: recursive
-        clean: false
 
     - name: Restore ccache
-      uses: ./.current/actions/ccache-restore
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-matrix
       with:
         flavour: vtests
 
     - name: Install Qt
-      uses: ./.current/actions/install-qt
+      uses: badsantos31337/muse_framework/.github/actions/install-qt@ci/ccache-matrix
       with:
         host: linux
         arch: linux_gcc_64
         modules: 'qt5compat qtnetworkauth qtshadertools qtwebsockets'
-        cache: ${{ github.event_name != 'pull_request' }}
+        cache: ${{ github.event_name == 'push' }}
 
     - name: Setup environment
       run: |
@@ -180,7 +171,7 @@ jobs:
 
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped'
-      uses: ./.current/actions/ccache-save
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-matrix
       with:
         build-outcome: ${{ steps.build.outcome }}
         # The reference is the target branch, its cache is already there

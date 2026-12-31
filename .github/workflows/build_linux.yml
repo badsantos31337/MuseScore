@@ -24,8 +24,14 @@ on:
         description: 'Upload symbols and dumps to Sentry (choose a project): mu4(default for stable build), mu4-sandbox'
         default: ''
         required: false
+      app_ref:
+        description: 'What to build instead of the chosen branch, for example refs/pull/123/head for a pull request'
+        required: false
+        default: ''
       flavour:
         description: 'checks (sanitizers, for pull requests and merges) or release'
+        type: choice
+        options: [release, checks]
         default: 'release'
         required: false
   workflow_call:
@@ -207,6 +213,7 @@ jobs:
         if [ "${{ github.event_name }}" == "pull_request" ]; then
           ADD_INFO="_${{ github.event.pull_request.number }}_${pull_request_title}"
         fi
+        if [ "$FLAVOUR" == "checks" ]; then ADD_INFO="_checks${ADD_INFO}"; fi # with sanitizers, not for users
         UPLOAD_ARTIFACT_NAME="$(tr '":<>|*?/\\’' '_' <<<"MU4_${BUILD_NUMBER}_Lin_${{ matrix.arch }}${ADD_INFO}")"
 
         echo "github.repository: ${{ github.repository }}"
@@ -221,17 +228,17 @@ jobs:
         echo "UPLOAD_ARTIFACT_NAME=$UPLOAD_ARTIFACT_NAME" | tee -a $GITHUB_ENV
 
     - name: Restore ccache
-      uses: ./muse/.github/actions/ccache-restore
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-matrix
       with:
         flavour: ${{ env.FLAVOUR }}
 
     - name: Install Qt
-      uses: ./muse/.github/actions/install-qt
+      uses: badsantos31337/muse_framework/.github/actions/install-qt@ci/ccache-matrix
       with:
         host: ${{ matrix.qt-host }}
         arch: ${{ matrix.qt-arch }}
         modules: 'qt5compat qtnetworkauth qtshadertools qtwebsockets'
-        cache: ${{ github.event_name != 'pull_request' }}
+        cache: ${{ github.event_name == 'push' }}
 
     - name: Setup environment
       run: |
@@ -258,9 +265,11 @@ jobs:
     # Right after the build, so that nothing that fails later loses the cache
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped' && env.DO_UPLOAD_SYMBOLS != 'true'
-      uses: ./muse/.github/actions/ccache-save
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-matrix
       with:
         build-outcome: ${{ steps.build.outcome }}
+        # Not for code that is not merged
+        save: ${{ !inputs.app_ref }}
 
     - name: Upload debug files
       if: env.DO_UPLOAD_SYMBOLS == 'true'
@@ -298,11 +307,15 @@ jobs:
 
     # After the artifacts are saved: a failed test makes the job red, but loses nothing
     - name: Run unit tests
+      id: tests
       # A failed test doesn't stop a release yet
       continue-on-error: ${{ env.FLAVOUR == 'release' }}
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       shell: bash
       run: bash ./muse/buildscripts/ci/tools/run_unit_tests.sh build.release
+    - name: Warn about failed tests
+      if: ${{ !cancelled() && steps.tests.outcome == 'failure' }}
+      run: echo "::warning::Unit tests failed, see the 'Run unit tests' step"
     - name: Upload test results
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       uses: actions/upload-artifact@v7

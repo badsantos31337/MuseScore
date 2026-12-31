@@ -25,7 +25,7 @@ jobs:
       run: |
         bash ./buildscripts/ci/withoutqt/setup.sh
     - name: Restore ccache
-      uses: ./muse/.github/actions/ccache-restore
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-matrix
       with:
         flavour: withoutqt
         max-size: 1G
@@ -39,6 +39,6 @@ jobs:
     # Right after the build, so that nothing that fails later loses the cache
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped'
-      uses: ./muse/.github/actions/ccache-save
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-matrix
       with:
         build-outcome: ${{ steps.build.outcome }}
