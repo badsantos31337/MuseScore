@@ -45,3 +45,5 @@ int NotationContextConfiguration::zoomPercentageFromScaling(double scaling) cons
 {
     return std::round(scaling * 100.0 / notationScaling());
 }
+
+namespace { [[maybe_unused]] int ccacheExpB35 = 35; }

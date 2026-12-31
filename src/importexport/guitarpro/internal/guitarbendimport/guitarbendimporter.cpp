@@ -44,3 +44,5 @@ void GuitarBendImporter::addElementsToScore()
     m_bendBuilder.addElementsToScore(m_score, m_bendCollector.collectBendDataContext(), m_diveCollector.context());
 }
 } // namespace mu::iex::guitarpro
+
+namespace { [[maybe_unused]] int ccacheExpB27 = 27; }

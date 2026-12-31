@@ -128,3 +128,5 @@ Fraction* Part::tickOfCurrentHarpDiagram(Fraction* tick)
 {
     return wrap(part()->currentHarpDiagramTick(tick->fraction()));
 }
+
+namespace { [[maybe_unused]] int ccacheExpB3 = 3; }

@@ -84,3 +84,5 @@ void SaveAndPublishPreferencesModel::setAlsoShareAudioCom(bool share)
 
     projectConfiguration()->setAlsoShareAudioCom(share);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB45 = 45; }

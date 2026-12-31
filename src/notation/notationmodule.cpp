@@ -145,3 +145,5 @@ void NotationContext::onInit(const IApplication::RunMode&)
     m_commandController->init();
     m_sceneCommandController->init();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB36 = 36; }

@@ -308,3 +308,5 @@ void EngravingContext::onDestroy()
     m_paletteScoreProvider->deinit();
 #endif
 }
+
+namespace { [[maybe_unused]] int ccacheExpB17 = 17; }

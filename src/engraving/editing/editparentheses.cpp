@@ -185,3 +185,5 @@ void EditParentheses::toggleParenthesesOnItem(Transaction&, EngravingItem* el)
         el->undoChangeProperty(Pid::HAS_PARENTHESES, p);
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB15 = 15; }

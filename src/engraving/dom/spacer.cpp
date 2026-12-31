@@ -234,3 +234,5 @@ muse::TranslatableString Spacer::subtypeUserName() const
     return TranslatableString::untranslatable("Unknown spacer");
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB11 = 11; }

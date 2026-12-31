@@ -206,3 +206,5 @@ void BoxLine::setBoxHeight(const Spatium& v)
     m_height = Spatium(std::clamp(v.val(), MIN_HEIGHT.val(), MAX_HEIGHT.val()));
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB5 = 5; }

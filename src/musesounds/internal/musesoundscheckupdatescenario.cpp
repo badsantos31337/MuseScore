@@ -189,3 +189,5 @@ void MuseSoundsCheckUpdateScenario::tryOpenMuseHub(ValList actions) const
         tryOpenMuseHub(actions);
     });
 }
+
+namespace { [[maybe_unused]] int ccacheExpB34 = 34; }

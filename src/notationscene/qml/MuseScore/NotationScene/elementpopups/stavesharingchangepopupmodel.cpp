@@ -335,3 +335,5 @@ void StaveSharingChangePopupModel::init()
 
     refreshTrackMappingItems();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB38 = 38; }

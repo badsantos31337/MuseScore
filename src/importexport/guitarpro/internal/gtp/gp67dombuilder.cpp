@@ -1445,3 +1445,5 @@ std::vector<GPMasterBar::Direction> GP67DomBuilder::readRepeatsJumps(XmlDomNode*
     return repeatsJumps;
 }
 } // namespace mu::iex::guitarpro
+
+namespace { [[maybe_unused]] int ccacheExpB26 = 26; }

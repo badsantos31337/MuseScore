@@ -132,3 +132,5 @@ void readPageFormat206(MStyle* style, XmlReader& e)
     setPageFormat(style, pf);
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB4 = 4; }

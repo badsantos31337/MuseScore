@@ -214,3 +214,5 @@ void EditVisibility::undoChangeVisible(Transaction&, EngravingItem* item, bool v
         item->undoChangeProperty(Pid::VISIBLE, visible);
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB16 = 16; }

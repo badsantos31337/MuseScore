@@ -570,3 +570,5 @@ void TremoloTwoChord::computeShape()
     setbbox(m_path.boundingRect());
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB13 = 13; }

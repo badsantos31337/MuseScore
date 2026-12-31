@@ -439,3 +439,5 @@ void AdditionalInfoModel::setMeasureCount(int measureCount)
     m_measureCount = measureCount;
     emit measureCountChanged(m_measureCount);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB47 = 47; }

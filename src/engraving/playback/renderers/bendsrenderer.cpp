@@ -417,3 +417,5 @@ mpe::PitchCurve BendsRenderer::buildPitchCurve(mpe::timestamp_t noteTimestamp, m
 
     return result;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB19 = 19; }

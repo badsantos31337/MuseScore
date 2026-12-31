@@ -54,3 +54,5 @@ void PublishToolBarModel::load()
 
     setItems(items);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB1 = 1; }

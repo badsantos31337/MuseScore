@@ -233,3 +233,5 @@ void FSymbol::setFont(const Font& f)
     m_font.setNoFontMerging(true);
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB12 = 12; }

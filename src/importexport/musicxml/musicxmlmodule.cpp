@@ -73,3 +73,5 @@ void MusicXmlModule::onInit(const IApplication::RunMode&)
     m_configuration->init();
 #endif
 }
+
+namespace { [[maybe_unused]] int ccacheExpB32 = 32; }

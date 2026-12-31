@@ -330,3 +330,5 @@ PropertyValue HammerOnPullOffText::propertyDefault(Pid id) const
     }
 }
 } // namespace mu::engraving
+
+namespace { [[maybe_unused]] int ccacheExpB7 = 7; }

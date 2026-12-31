@@ -173,3 +173,5 @@ bool DurationElement::setProperty(Pid propertyId, const PropertyValue& v)
     return true;
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB6 = 6; }

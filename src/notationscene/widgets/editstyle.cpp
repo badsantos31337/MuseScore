@@ -2727,3 +2727,5 @@ void EditStyle::updateOversizedNoteheadsState()
     oversizedNoteheads->setChecked(canChoose && styleValue(StyleId::oversizedNoteheads).toBool());
     oversizedNoteheads->blockSignals(false);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB41 = 41; }

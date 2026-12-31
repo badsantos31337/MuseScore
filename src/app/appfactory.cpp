@@ -586,3 +586,5 @@ std::shared_ptr<muse::IApplication> AppFactory::newConsoleApp(const std::shared_
 
 #endif
 }
+
+namespace { [[maybe_unused]] int ccacheExpB0 = 0; }

@@ -288,3 +288,5 @@ double durationCount(const QList<std::pair<ReducedFraction, engraving::TDuration
 }
 } // namespace MidiDuration
 } // namespace mu::iex::midi
+
+namespace { [[maybe_unused]] int ccacheExpB29 = 29; }

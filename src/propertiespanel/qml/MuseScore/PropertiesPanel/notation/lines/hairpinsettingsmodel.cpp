@@ -118,3 +118,5 @@ void HairpinSettingsModel::loadProperties(const PropertyIdSet& propertyIdSet)
         loadPropertyItem(m_continuousHeight, formatDoubleFunc);
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB50 = 50; }

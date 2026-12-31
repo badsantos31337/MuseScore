@@ -471,3 +471,5 @@ void RemoveSingleNoteParentheses::undo()
 
     m_chord->triggerLayout();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB14 = 14; }

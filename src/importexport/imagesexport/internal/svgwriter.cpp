@@ -289,3 +289,5 @@ SvgWriter::BeatsColors SvgWriter::parseBeatsColors(const QVariant& obj) const
 
     return result;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB28 = 28; }

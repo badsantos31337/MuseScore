@@ -872,3 +872,5 @@ void MidiFile::separateChannel()
     }
 }
 } // namespace mu::iex::midi
+
+namespace { [[maybe_unused]] int ccacheExpB30 = 30; }

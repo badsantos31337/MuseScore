@@ -103,3 +103,5 @@ void MMRestRange::setXmlText(const String& s)
     }
 }
 } // namespace MS
+
+namespace { [[maybe_unused]] int ccacheExpB9 = 9; }

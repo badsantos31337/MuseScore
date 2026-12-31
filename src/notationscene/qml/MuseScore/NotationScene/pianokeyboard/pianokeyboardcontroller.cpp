@@ -325,3 +325,5 @@ INotationPtr PianoKeyboardController::currentNotation() const
 {
     return context()->currentNotation();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB39 = 39; }

@@ -46,3 +46,5 @@ muse::Ret MuseDataReader::read(MasterScore* score, const muse::io::path_t& path,
     md.convert();
     return muse::make_ok();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB31 = 31; }

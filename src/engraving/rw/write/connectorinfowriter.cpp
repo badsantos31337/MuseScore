@@ -137,3 +137,5 @@ SpannerWriter::SpannerWriter(XmlWriter& xml, WriteContext* ctx, const EngravingI
         }
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB24 = 24; }

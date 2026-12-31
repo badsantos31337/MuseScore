@@ -434,3 +434,5 @@ bool NotationViewConfiguration::thinNoteInputCursor() const
 {
     return settings()->value(THIN_NOTE_INPUT_CURSOR).toBool();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB37 = 37; }

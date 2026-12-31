@@ -7195,3 +7195,5 @@ SpannerSegment* TLayout::layoutSystem(Slur* line, System* system, LayoutContext&
     LAYOUT_CALL_ITEM(line);
     return SlurTieLayout::layoutSystem(line, system, ctx);
 }
+
+namespace { [[maybe_unused]] int ccacheExpB22 = 22; }

@@ -97,3 +97,5 @@ bool InstrumentsCommandsState::isProjectOpened() const
 
     return true;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB33 = 33; }

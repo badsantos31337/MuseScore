@@ -54,3 +54,5 @@ PropertyItem* FermataSettingsModel::placementType() const
 {
     return m_placementType;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB49 = 49; }

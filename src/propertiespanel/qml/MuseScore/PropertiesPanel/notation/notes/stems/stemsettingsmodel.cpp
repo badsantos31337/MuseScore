@@ -165,3 +165,5 @@ bool StemSettingsModel::shouldUpdateWhenEmpty() const
 {
     return true;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB51 = 51; }

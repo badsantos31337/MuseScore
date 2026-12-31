@@ -126,3 +126,5 @@ void StaffRead::readStaff(Score* score, XmlReader& e, ReadContext& ctx)
         }
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB23 = 23; }

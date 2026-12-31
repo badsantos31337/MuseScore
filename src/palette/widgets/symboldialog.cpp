@@ -176,3 +176,5 @@ void SymbolDialog::changeEvent(QEvent* event)
         retranslate();
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB43 = 43; }

@@ -87,3 +87,5 @@ PropertyItem* GlissandoPlaybackModel::styleType() const
 {
     return m_styleType;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB48 = 48; }

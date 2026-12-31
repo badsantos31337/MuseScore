@@ -216,3 +216,5 @@ void OnlineSoundsStatusModel::setStatus(Status status)
     m_status = status;
     emit statusChanged();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB44 = 44; }

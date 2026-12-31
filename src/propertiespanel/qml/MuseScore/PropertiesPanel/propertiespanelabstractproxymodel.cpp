@@ -231,3 +231,5 @@ QList<PropertiesPanelAbstractModel*> PropertiesPanelAbstractProxyModel::modelLis
 {
     return m_models.values();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB52 = 52; }

@@ -983,3 +983,5 @@ Measure* NotationBraille::currentMeasure()
     return current_measure;
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB2 = 2; }

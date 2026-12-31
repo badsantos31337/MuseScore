@@ -301,3 +301,5 @@ void ChordBracketLayout::updateVerticalGeometry(ChordBracket* bracket, LayoutCon
         segment->createShape(staffIdx);
     }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB20 = 20; }

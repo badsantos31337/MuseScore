@@ -1531,3 +1531,5 @@ void TrackList::dump() const
     }
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB10 = 10; }

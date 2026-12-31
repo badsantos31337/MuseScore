@@ -166,3 +166,5 @@ PitchSet SoundingPitchesCache::pitchesAt(timestamp_t timestamp) const
 
     return std::prev(upperBound)->pitches;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB18 = 18; }

@@ -41,3 +41,5 @@ SoundTrackFormat FlacWriter::soundTrackFormat() const
         0 /* bitRate */
     };
 }
+
+namespace { [[maybe_unused]] int ccacheExpB25 = 25; }

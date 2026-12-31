@@ -38,3 +38,5 @@ StyleItem* NoteLineSectionModel::noteLineStyle() const { return styleItem(StyleI
 StyleItem* NoteLineSectionModel::noteLineStyleDashSize() const { return styleItem(StyleId::noteLineDashLineLen); }
 StyleItem* NoteLineSectionModel::noteLineStyleGapSize()  const { return styleItem(StyleId::noteLineDashGapLen); }
 StyleItem* NoteLineSectionModel::noteLineWidth()  const { return styleItem(StyleId::noteLineWidth); }
+
+namespace { [[maybe_unused]] int ccacheExpB40 = 40; }

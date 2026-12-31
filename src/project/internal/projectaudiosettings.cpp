@@ -641,3 +641,5 @@ QJsonObject ProjectAudioSettings::buildTrackObject(notation::INotationSoloMuteSt
 
     return result;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB46 = 46; }

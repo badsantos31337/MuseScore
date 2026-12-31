@@ -237,3 +237,5 @@ double mu::engraving::rendering::score::PaintDebugger::deviceLogicalDpi() const
 {
     return m_real->deviceLogicalDpi();
 }
+
+namespace { [[maybe_unused]] int ccacheExpB21 = 21; }

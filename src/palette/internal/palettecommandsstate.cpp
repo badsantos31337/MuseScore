@@ -114,3 +114,5 @@ bool PaletteCommandsState::isProjectOpened() const
 
     return false;
 }
+
+namespace { [[maybe_unused]] int ccacheExpB42 = 42; }

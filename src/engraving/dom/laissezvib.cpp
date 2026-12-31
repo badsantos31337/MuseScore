@@ -119,3 +119,5 @@ String LaissezVibSegment::formatBarsAndBeats() const
     return startSeg->formatBarsAndBeats();
 }
 }
+
+namespace { [[maybe_unused]] int ccacheExpB8 = 8; }
