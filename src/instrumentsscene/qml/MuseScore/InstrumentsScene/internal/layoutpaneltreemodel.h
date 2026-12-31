@@ -262,7 +262,7 @@ private:
     bool isDraggedRowAbove(const AbstractLayoutPanelTreeItem* target) const;
     bool isInTargetBottomHalf(const AbstractLayoutPanelTreeItem* target, const AbstractLayoutPanelTreeItem* hovered,
                               LayoutPanelItemType::DropPosition position) const;
-    bool moveDraggedRowOnto(const AbstractLayoutPanelTreeItem* target, LayoutPanelItemType::DropPosition position);
+    bool moveDraggedRowOnto(const AbstractLayoutPanelTreeItem* target);
     void setDropTarget(AbstractLayoutPanelTreeItem* target);
 
     muse::async::Promise<bool> askAboutRemovingInstruments(int count);
