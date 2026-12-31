@@ -2,11 +2,15 @@ name: 'Build: Without Qt'
 
 on:
   pull_request:
+  push: # Fills the caches that pull requests read
+    branches:
+    - main
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }} ${{ github.event_name }} ${{ github.ref }}
-  cancel-in-progress: true
+  # When merges come in a row, the build in progress is finished and only the latest one waits
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   run_tests:
@@ -19,6 +23,21 @@ jobs:
     - name: Setup environment
       run: |
         bash ./buildscripts/ci/withoutqt/setup.sh
+    - name: Restore ccache
+      uses: musescore/muse_framework/.github/actions/ccache-restore@main
+      with:
+        flavour: withoutqt
+        max-size: 1G
     - name: Build
+      id: build
+      env:
+        CMAKE_C_COMPILER_LAUNCHER: ccache
+        CMAKE_CXX_COMPILER_LAUNCHER: ccache
       run: |
         bash ./buildscripts/ci/withoutqt/build.sh
+    # Right after the build, so that nothing that fails later loses the cache
+    - name: Save ccache
+      if: always() && steps.build.outcome != 'skipped'
+      uses: musescore/muse_framework/.github/actions/ccache-save@main
+      with:
+        build-outcome: ${{ steps.build.outcome }}

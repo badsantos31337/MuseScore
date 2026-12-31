@@ -1,7 +1,7 @@
 name: 'Check: Unit Tests (utest)'
 
+# The unit tests run in the build workflows, right after the build. This workflow measures the code coverage.
 on:
-  pull_request:
   workflow_dispatch:
     inputs:
       code_coverage:
@@ -50,19 +50,10 @@ jobs:
 
         echo "BUILD_NUMBER=$BUILD_NUMBER" | tee -a $GITHUB_ENV
 
-    - parallel:
-      - name: Restore ccache files
-        id: restore-ccache
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ github.workspace }}/.ccache
-          key: ${{runner.os}}-${{runner.arch}}-utests-ccache-
-          restore-keys: |
-            ${{runner.os}}-${{runner.arch}}-utests-ccache-
-      - name: Setup ccache
-        run: |
-          sudo apt-get install -y ccache
-          bash ./muse/buildscripts/ci/tools/setup_ccache_config.sh
+    - name: Restore ccache
+      uses: musescore/muse_framework/.github/actions/ccache-restore@main
+      with:
+        flavour: ${{ ( github.event_name == 'schedule' || inputs.code_coverage ) && 'coverage' || 'utest' }}
 
     - name: Free up disk space
       background: true
@@ -75,19 +66,18 @@ jobs:
         sudo rm -rf /opt/hostedtoolcache/CodeQL
 
     - name: Install Qt
-      uses: jurplel/install-qt-action@v4
+      uses: musescore/muse_framework/.github/actions/install-qt@main
       with:
-        version: 6.11.2
-        host: 'linux'
-        target: 'desktop'
-        arch: 'linux_gcc_64'
+        host: linux
+        arch: linux_gcc_64
         modules: 'qt5compat qtnetworkauth qtshadertools qtwebsockets'
-        cache: true
+        cache: ${{ github.event_name == 'push' }}
     - name: Setup environment
       run: |
         bash ./buildscripts/ci/linux/setup.sh
 
     - name: Build
+      id: build
       env:
         GITHUB_EVENT_NAME: ${{ github.event_name }}
         CODE_COVERAGE: ${{ inputs.code_coverage }}
@@ -104,9 +94,13 @@ jobs:
 
         bash ./buildscripts/ci/linux/build_utest.sh -n ${{ env.BUILD_NUMBER }} --enable_code_coverage ${ENABLE_CODE_COVERAGE}
 
-    - name: Show ccache stats
-      run: |
-        ccache -sv
+    # Right after the build, so that nothing that fails later loses the cache
+    - name: Save ccache
+      if: always() && steps.build.outcome != 'skipped'
+      uses: musescore/muse_framework/.github/actions/ccache-save@main
+      with:
+        build-outcome: ${{ steps.build.outcome }}
+
     - name: Run tests
       run: |
         bash ./buildscripts/ci/linux/runutests.sh
@@ -150,17 +144,3 @@ jobs:
         rm -f "${KEY_FILE}"
 
         echo "Report: https://musescore.github.io/mss_code_coverage/" | tee -a $GITHUB_STEP_SUMMARY
-
-    - name: Prepare ccache files for saving
-      id: prepare-save-ccache
-      if: always() && github.event_name != 'pull_request'
-      run: |
-        ccache --recompress 10
-        echo "CCACHE_TIMESTAMP=$(date -u +"%F-%T")" | tee -a $GITHUB_OUTPUT
-
-    - name: Save ccache files
-      if: always() && github.event_name != 'pull_request'
-      uses: actions/cache/save@v6
-      with:
-        key: ${{ steps.restore-ccache.outputs.cache-primary-key }}${{ steps.prepare-save-ccache.outputs.CCACHE_TIMESTAMP }}
-        path: ${{ github.workspace }}/.ccache
