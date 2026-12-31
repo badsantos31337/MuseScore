@@ -227,12 +227,12 @@ jobs:
         echo "UPLOAD_ARTIFACT_NAME=$UPLOAD_ARTIFACT_NAME" | tee -a $GITHUB_ENV
 
     - name: Restore ccache
-      uses: musescore/muse_framework/.github/actions/ccache-restore@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-final
       with:
         flavour: ${{ env.FLAVOUR }}
 
     - name: Install Qt
-      uses: musescore/muse_framework/.github/actions/install-qt@main
+      uses: badsantos31337/muse_framework/.github/actions/install-qt@ci/ccache-final
       with:
         host: ${{ matrix.qt-host }}
         arch: ${{ matrix.qt-arch }}
@@ -264,7 +264,7 @@ jobs:
     # Right after the build, so that nothing that fails later loses the cache
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped' && env.DO_UPLOAD_SYMBOLS != 'true'
-      uses: musescore/muse_framework/.github/actions/ccache-save@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-final
       with:
         build-outcome: ${{ steps.build.outcome }}
         # Not for code that is not merged

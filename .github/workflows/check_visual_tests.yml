@@ -98,12 +98,12 @@ jobs:
         submodules: recursive
 
     - name: Restore ccache
-      uses: musescore/muse_framework/.github/actions/ccache-restore@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-final
       with:
         flavour: vtests
 
     - name: Install Qt
-      uses: musescore/muse_framework/.github/actions/install-qt@main
+      uses: badsantos31337/muse_framework/.github/actions/install-qt@ci/ccache-final
       with:
         host: linux
         arch: linux_gcc_64
@@ -121,7 +121,7 @@ jobs:
 
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped'
-      uses: musescore/muse_framework/.github/actions/ccache-save@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-final
       with:
         build-outcome: ${{ steps.build.outcome }}
 
@@ -147,12 +147,12 @@ jobs:
         submodules: recursive
 
     - name: Restore ccache
-      uses: musescore/muse_framework/.github/actions/ccache-restore@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-final
       with:
         flavour: vtests
 
     - name: Install Qt
-      uses: musescore/muse_framework/.github/actions/install-qt@main
+      uses: badsantos31337/muse_framework/.github/actions/install-qt@ci/ccache-final
       with:
         host: linux
         arch: linux_gcc_64
@@ -170,7 +170,7 @@ jobs:
 
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped'
-      uses: musescore/muse_framework/.github/actions/ccache-save@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-final
       with:
         build-outcome: ${{ steps.build.outcome }}
         # The reference is the target branch, its cache is already there

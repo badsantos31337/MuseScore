@@ -51,7 +51,7 @@ jobs:
         echo "BUILD_NUMBER=$BUILD_NUMBER" | tee -a $GITHUB_ENV
 
     - name: Restore ccache
-      uses: musescore/muse_framework/.github/actions/ccache-restore@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-restore@ci/ccache-final
       with:
         flavour: ${{ ( github.event_name == 'schedule' || inputs.code_coverage ) && 'coverage' || 'utest' }}
 
@@ -66,7 +66,7 @@ jobs:
         sudo rm -rf /opt/hostedtoolcache/CodeQL
 
     - name: Install Qt
-      uses: musescore/muse_framework/.github/actions/install-qt@main
+      uses: badsantos31337/muse_framework/.github/actions/install-qt@ci/ccache-final
       with:
         host: linux
         arch: linux_gcc_64
@@ -97,7 +97,7 @@ jobs:
     # Right after the build, so that nothing that fails later loses the cache
     - name: Save ccache
       if: always() && steps.build.outcome != 'skipped'
-      uses: musescore/muse_framework/.github/actions/ccache-save@main
+      uses: badsantos31337/muse_framework/.github/actions/ccache-save@ci/ccache-final
       with:
         build-outcome: ${{ steps.build.outcome }}
 
