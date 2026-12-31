@@ -105,7 +105,6 @@ private:
     void updateStaffLinkIndicators(const std::vector<StaffRow>& rows);
 
     PartTreeItem* groupToJoin(const AbstractLayoutPanelTreeItem* dragged) const;
-    bool isAboveGroupDrop(const AbstractLayoutPanelTreeItem* dragged, LayoutPanelItemType::DropPosition position) const;
 
     void createAndAddPart(const muse::ID& masterPartId);
 
