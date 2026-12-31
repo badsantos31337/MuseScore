@@ -31,6 +31,7 @@ BUILD_NUMBER=""
 BUILD_MODE=""
 BUILD_CRASHPAD_CLIENT="OFF"
 DEBUG_INFO="ON"
+FLAVOUR="release" # release, checks
 BUILD_PIPEWIRE=OFF
 
 while [[ "$#" -gt 0 ]]; do
@@ -39,6 +40,7 @@ while [[ "$#" -gt 0 ]]; do
         --build_mode) BUILD_MODE="$2"; shift ;;
         --crash_log_url) CRASH_REPORT_URL="$2"; BUILD_CRASHPAD_CLIENT=ON; shift ;;
         --debug_info) DEBUG_INFO="$2"; shift ;;
+        --flavour) FLAVOUR="$2"; shift ;;
         --build-pipewire) BUILD_PIPEWIRE=ON ;;
         *) echo "Unknown parameter passed: $1"; exit 1 ;;
     esac
@@ -75,6 +77,7 @@ MUSESCORE_REVISION=$(git rev-parse --short=7 HEAD)
 # Build portable AppImage
 PRESET=ci-linux-appimage
 if [ "$DEBUG_INFO" == "OFF" ]; then PRESET=ci-linux-appimage-no-debug-info; fi
+if [ "$FLAVOUR" == "checks" ]; then PRESET=ci-linux-appimage-checks; fi
 
 # --fresh: switching presets must not leave behind values cached by the previous one
 cmake --fresh --preset "$PRESET" \

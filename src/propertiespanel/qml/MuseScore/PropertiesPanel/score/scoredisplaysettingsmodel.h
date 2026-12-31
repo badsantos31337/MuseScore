@@ -86,6 +86,6 @@ private:
     bool m_shouldShowFormatting = false;
     bool m_shouldShowFrames = false;
     bool m_shouldShowPageMargins = false;
-    bool m_shouldShowSoundFlags;
+    bool m_shouldShowSoundFlags = false;
 };
 }

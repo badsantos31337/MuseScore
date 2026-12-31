@@ -141,13 +141,15 @@
         },
         {
             "name": "ci-base",
-            "description": "Common settings for CI builds. Expects Qt to be on the PATH.",
+            "description": "Common settings for CI builds. Expects Qt to be on the PATH. Limits the number of link jobs, because linking many tests at once can exhaust the memory of the runner.",
             "hidden": true,
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/build.release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-                "MUSE_ENABLE_UNIT_TESTS": "OFF"
+                "MUSE_ENABLE_UNIT_TESTS": "OFF",
+                "CMAKE_JOB_POOLS": "link=2",
+                "CMAKE_JOB_POOL_LINK": "link"
             }
         },
         {
@@ -160,6 +162,24 @@
             }
         },
         {
+            "name": "ci-checks",
+            "description": "Checks for pull requests and merges: the whole app and its unit tests in one build, with asserts and sanitizers. Not for users. Limits the number of jobs, because compiling and linking with the sanitizers can exhaust the memory of the runner.",
+            "hidden": true,
+            "cacheVariables": {
+                "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O1 -g1",
+                "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O1 -g1",
+                "CMAKE_JOB_POOLS": "compile=4;link=2",
+                "CMAKE_JOB_POOL_COMPILE": "compile",
+                "CMAKE_JOB_POOL_LINK": "link",
+                "MUSE_COMPILE_ASAN": "ON",
+                "MUSE_COMPILE_ASSERTS": "ON",
+                "MUSE_COMPILE_UBSAN": "ON",
+                "MUSE_ENABLE_FRAMEWORK_UNIT_TESTS": "OFF",
+                "MUSE_ENABLE_UNIT_TESTS": "ON",
+                "MUSE_COMPILE_UBSAN_RECOVER": "ON"
+            }
+        },
+        {
             "name": "ci-macos",
             "displayName": "CI macOS",
             "description": "Universal macOS app",
@@ -167,6 +187,8 @@
             "installDir": "${sourceDir}/build.install",
             "cacheVariables": {
                 "CMAKE_OSX_ARCHITECTURES": "arm64;x86_64",
+                "MUSE_ENABLE_FRAMEWORK_UNIT_TESTS": "OFF",
+                "MUSE_ENABLE_UNIT_TESTS": "ON",
                 "MUSE_MODULE_NETWORK_WEBSOCKET": "ON",
                 "MUSE_MODULE_VST": "ON"
             },
@@ -183,6 +205,18 @@
                 "ci-macos",
                 "ci-no-debug-info"
             ]
+        },
+        {
+            "name": "ci-macos-checks",
+            "displayName": "CI macOS checks",
+            "description": "For arm64 only",
+            "inherits": [
+                "ci-checks",
+                "ci-macos"
+            ],
+            "cacheVariables": {
+                "CMAKE_OSX_ARCHITECTURES": "arm64"
+            }
         },
         {
             "name": "ci-linux-appimage-base",
@@ -206,6 +240,8 @@
             "description": "Linux app, packed into an AppImage",
             "inherits": "ci-linux-appimage-base",
             "cacheVariables": {
+                "MUSE_ENABLE_FRAMEWORK_UNIT_TESTS": "OFF",
+                "MUSE_ENABLE_UNIT_TESTS": "ON",
                 "MUSE_MODULE_NETWORK_WEBSOCKET": "ON",
                 "MUSE_MODULE_VST": "ON"
             }
@@ -217,6 +253,19 @@
                 "ci-linux-appimage",
                 "ci-no-debug-info"
             ]
+        },
+        {
+            "name": "ci-linux-appimage-checks",
+            "displayName": "CI Linux AppImage checks",
+            "description": "The app with the sanitizers is too big for the default linker on arm64",
+            "inherits": [
+                "ci-checks",
+                "ci-linux-appimage"
+            ],
+            "cacheVariables": {
+                "CMAKE_EXE_LINKER_FLAGS": "-fuse-ld=lld",
+                "CMAKE_SHARED_LINKER_FLAGS": "-fuse-ld=lld"
+            }
         },
         {
             "name": "ci-backend",
@@ -278,10 +327,12 @@
             "inherits": "ci-base",
             "installDir": "${sourceDir}/build.install",
             "cacheVariables": {
-                "CMAKE_C_COMPILER": "cl.exe",
                 "CMAKE_CXX_COMPILER": "cl.exe",
+                "CMAKE_C_COMPILER": "cl.exe",
                 "MUE_RUN_WINDEPLOYQT": "ON",
                 "MUSE_COMPILE_USE_PCH": "OFF",
+                "MUSE_ENABLE_FRAMEWORK_UNIT_TESTS": "OFF",
+                "MUSE_ENABLE_UNIT_TESTS": "ON",
                 "MUSE_MODULE_NETWORK_WEBSOCKET": "ON",
                 "MUSE_MODULE_VST": "ON"
             },
@@ -300,13 +351,29 @@
             }
         },
         {
+            "name": "ci-windows-checks",
+            "displayName": "CI Windows checks",
+            "description": "MSVC does not have UBSan. C5072 asks for debug info, which would make the ccache several times larger.",
+            "inherits": [
+                "ci-checks",
+                "ci-windows"
+            ],
+            "cacheVariables": {
+                "CMAKE_C_FLAGS_RELWITHDEBINFO": "/O1 /wd5072",
+                "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "/O1 /wd5072",
+                "CMAKE_MSVC_DEBUG_INFORMATION_FORMAT": "",
+                "MUSE_COMPILE_UBSAN": "OFF"
+            }
+        },
+        {
             "name": "ci-windows-portable",
             "displayName": "CI Windows portable",
             "description": "Windows app for PortableApps.com",
             "inherits": "ci-windows",
             "installDir": "${sourceDir}/build.install/App/MuseScore",
             "cacheVariables": {
-                "MUSESCORE_BUILD_CONFIGURATION": "app-portable"
+                "MUSESCORE_BUILD_CONFIGURATION": "app-portable",
+                "MUSE_ENABLE_UNIT_TESTS": "OFF"
             }
         },
         {
