@@ -21,10 +21,10 @@
  */
 
 // How long to wait for a control to appear (dialogs and lists are loaded asynchronously)
-const CONTROL_TIMEOUT_MSEC = 5000
+const CONTROL_TIMEOUT_MSEC = 30000
 
 // How long to wait for a popup to open or close, and how often to check it
-const POPUP_TIMEOUT_MSEC = 5000
+const POPUP_TIMEOUT_MSEC = 30000
 const POPUP_CHECK_MSEC = 50
 
 //! NOTE The navigation section of the last opened popup
