@@ -164,11 +164,12 @@ private:
     std::unique_ptr<kors::logger::MemLogDest> m_dest;
 };
 
+// Warnings logged from a lambda are listed without the function name: MSVC reports it as `<lambda_1>::operator`.
 static const std::unordered_map<std::string_view, std::vector<std::string_view> > MNX_ALLOWED_WARNINGS {
     { "project_enharmonics", { "mnxio::toMuseScoreNoteVal | Enharmonically transposing pitch with alteration value out of range" } },
-    { "project_dynamicsKbdVoices", { "MnxImporter::importSequences | Part measure",  "MnxImporter::processSequencePass2 | event" } },
+    { "project_dynamicsKbdVoices", { "| Part measure", "| event" } },
     { "project_key56Wrapped56Edited", { "mnxio::loadInstrument | MNX keyFifthsFlipAt value" } },
-    { "project_graceArps", { "MnxImporter::createArpeggios | skipping arpeggio on grace note" } },
+    { "project_graceArps", { "| skipping arpeggio on grace note" } },
     { "w3c_organ_layout", { "MnxImporter::createTies" } },
     // These kits give their cymbal no sound, so it gets a fallback MIDI pitch.
     { "w3c_note_enclosures", { "mnxio::createDrumset | Kit component \"cymbal\" lacks a valid MIDI pitch" } },
