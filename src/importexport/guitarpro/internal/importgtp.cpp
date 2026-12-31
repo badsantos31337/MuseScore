@@ -23,6 +23,7 @@
 #include "importgtp.h"
 
 #include <cmath>
+#include <cstring>
 
 #include "importptb.h"
 #include "internal/guitarprodrumset.h"
@@ -204,6 +205,22 @@ uint8_t GuitarPro::readUInt8()
 }
 
 //---------------------------------------------------------
+//   fromLatin1
+//    String::fromAscii() is only right for 7-bit characters: `char` is signed on most platforms, so "\xB4" would
+//    become U+FFB4 instead of U+00B4
+//---------------------------------------------------------
+
+static String fromLatin1(const char* str, size_t size)
+{
+    String s;
+    s.reserve(size);
+    for (size_t i = 0; i < size; ++i) {
+        s.append(Char(static_cast<char16_t>(static_cast<unsigned char>(str[i]))));
+    }
+    return s;
+}
+
+//---------------------------------------------------------
 //   readPascalString
 //---------------------------------------------------------
 
@@ -220,7 +237,7 @@ String GuitarPro::readPascalString(int n)
     if (UtfCodec::isValidUtf8(sw)) {
         return String::fromUtf8(&s[0]);
     }
-    return String::fromAscii(&s[0], l);
+    return fromLatin1(&s[0], l);
 }
 
 //---------------------------------------------------------
@@ -237,7 +254,7 @@ String GuitarPro::readWordPascalString()
     if (UtfCodec::isValidUtf8(sw)) {
         return String::fromUtf8(&c[0]);
     }
-    return String::fromAscii(&c[0], l);
+    return fromLatin1(&c[0], l);
 }
 
 //---------------------------------------------------------
@@ -254,7 +271,7 @@ String GuitarPro::readBytePascalString()
     if (UtfCodec::isValidUtf8(sw)) {
         return String::fromUtf8(&c[0]);
     }
-    return String::fromAscii(&c[0], l);
+    return fromLatin1(&c[0], l);
 }
 
 //---------------------------------------------------------
@@ -272,7 +289,7 @@ String GuitarPro::readDelphiString()
     std::vector<char> c(l + 1);
     read(&c[0], l);
     c[l] = 0;
-    return String::fromAscii(&c[0]);
+    return fromLatin1(&c[0], std::strlen(&c[0]));
 }
 
 //---------------------------------------------------------
