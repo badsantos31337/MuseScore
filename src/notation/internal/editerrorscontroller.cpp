@@ -219,3 +219,5 @@ void EditErrorsController::showError(EditError err)
         m_currentDialogError.reset();
     });
 }
+
+namespace { [[maybe_unused]] int ccacheExpSecond = 1; }
