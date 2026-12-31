@@ -162,6 +162,20 @@ function seeChanges()
     api.testflow.seeChanges()
 }
 
+//! NOTE Waits until the file stops growing. Audio export takes much longer in a build with sanitizers
+function waitForExport(path)
+{
+    var previousSize = 0
+    for (var i = 0; i < 60; ++i) {
+        api.testflow.sleep(1000)
+        var size = api.testflow.fileSize(path)
+        if (size > 0 && size === previousSize) {
+            return
+        }
+        previousSize = size
+    }
+}
+
 function checkFileSize(type, path)
 {
     var size = api.testflow.fileSize(path)
@@ -213,7 +227,7 @@ function checkExportedFile(type)
     }
     previousFilePath = filePath
 
-    checkFileSize(type, filePath)
     //! NOTE Export is finished asynchronously, the export dialog can't be opened again until then
-    api.testflow.sleep(1000)
+    waitForExport(filePath)
+    checkFileSize(type, filePath)
 }
