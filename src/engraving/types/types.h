@@ -1659,3 +1659,5 @@ Q_DECLARE_METATYPE(mu::engraving::MarkerType)
 Q_DECLARE_METATYPE(mu::engraving::TrillType)
 Q_DECLARE_METATYPE(mu::engraving::VibratoType)
 #endif
+
+namespace ccache_exp { inline constexpr int popular = 1; }
