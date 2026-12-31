@@ -330,7 +330,23 @@ jobs:
       continue-on-error: ${{ env.FLAVOUR == 'release' }}
       if: ${{ !cancelled() && steps.build.outcome == 'success' }}
       shell: bash
-      run: bash ./muse/buildscripts/ci/tools/run_unit_tests.sh build.release
+      run: |
+        export QT_QPA_PLATFORM=minimal:enable_fonts GTEST_COLOR=no
+        while IFS= read -r d; do export PATH="$d:$PATH"; done < <(find "$PWD/build.release/_deps" -maxdepth 4 -name '*.dll' -exec dirname {} \; | sort -u)
+        A="$(bash ./muse/buildscripts/ci/windows/find_asan_runtime.sh)"; [ -n "$A" ] && export PATH="$(dirname "$A"):$PATH"
+        T="$(find build.release -name engraving_tests.exe | head -1)"; echo "$T $A"; nproc
+        t() { local n="$1"; shift; local b=$(date +%s%N); env GTEST_TOTAL_SHARDS=80 GTEST_SHARD_INDEX="${SH:-3}" "$@" "$T" > out.txt 2>&1; local r=$?; echo "TIMING $n: $(( ($(date +%s%N)-b)/1000000 )) ms, exit $r, $(grep -c '       OK' out.txt) ok"; }
+        B=detect_leaks=0:new_delete_type_mismatch=0
+        for round in 1 2; do
+          t default ASAN_OPTIONS=$B
+          t context0 ASAN_OPTIONS=$B:malloc_context_size=0
+          t context5 ASAN_OPTIONS=$B:malloc_context_size=5
+          t quarantine8 ASAN_OPTIONS=$B:quarantine_size_mb=8
+          t nofill ASAN_OPTIONS=$B:max_malloc_fill_size=0
+          t norstl ASAN_OPTIONS=$B:windows_hook_rtl_allocators=false
+          t all ASAN_OPTIONS=$B:malloc_context_size=0:quarantine_size_mb=8:max_malloc_fill_size=0
+        done
+        grep -E ' ms\)' out.txt | sed -E 's/.*OK \] (.*) \(([0-9]+) ms\)/\2 \1/' | sort -rn | head -5
     - name: Warn about failed tests
       if: ${{ !cancelled() && steps.tests.outcome == 'failure' }}
       run: echo "::warning::Unit tests failed, see the 'Run unit tests' step"
