@@ -69,8 +69,6 @@ public:
     MOCK_METHOD(muse::Ret, reloadPlaybackCache, (), (override));
 
     MOCK_METHOD(const InstrumentTrackIdMap&, instrumentTrackIdMap, (), (const, override));
-    MOCK_METHOD(const engraving::InstrumentTrackIdSet&, audibleInstrumentTrackIds, (), (const, override));
-    MOCK_METHOD(muse::async::Notification, audibleInstrumentTrackIdsChanged, (), (const, override));
 
     MOCK_METHOD(const AuxTrackIdMap&, auxTrackIdMap, (), (const, override));
 

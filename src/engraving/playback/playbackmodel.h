@@ -38,7 +38,6 @@
 #include "playbackeventsrenderer.h"
 #include "playbacksetupdataresolver.h"
 #include "playbackcontext.h"
-#include "internal/soundingpitchescache.h"
 
 namespace mu::engraving {
 class Score;
@@ -85,8 +84,6 @@ public:
 
     muse::mpe::PlaybackData& resolveTrackPlaybackData(const InstrumentTrackId& trackId);
     muse::mpe::PlaybackData& resolveTrackPlaybackData(const ID& partId, const String& instrumentId);
-
-    PitchSet soundingPitches(muse::mpe::timestamp_t timestamp, const InstrumentTrackIdSet& tracks) const;
 
     void triggerEventsForItems(const std::vector<const EngravingItem*>& items, muse::mpe::duration_t duration, bool flushSound);
     void triggerMetronome(int tick);
@@ -182,10 +179,6 @@ private:
     PlaybackContextPtr m_playbackCtx;
     std::unordered_map<InstrumentTrackId, muse::mpe::PlaybackData> m_playbackDataMap;
     std::unordered_map<InstrumentTrackId, bool> m_sendEventsOnScoreChangeMap;
-
-    mutable SoundingPitchesCache m_soundingPitchesCache;
-    mutable InstrumentTrackIdSet m_soundingPitchesCacheTracks;
-    mutable bool m_soundingPitchesCacheDirty = true;
 
     InstrumentTrackIdSet m_changedTrackIdSet;
 

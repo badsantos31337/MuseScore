@@ -31,7 +31,6 @@
 #include "async/channel.h"
 #include "mpe/events.h"
 #include "engraving/types/types.h"
-#include "notationtypes.h"
 
 #include "types/loopboundaries.h"
 #include "types/tempo.h"
@@ -63,7 +62,6 @@ public:
     virtual std::optional<std::string> trackName(const engraving::InstrumentTrackId& trackId) const = 0;
 
     virtual const muse::mpe::PlaybackData& trackPlaybackData(const engraving::InstrumentTrackId& trackId) const = 0;
-    virtual PitchSet soundingPitches(muse::audio::secs_t position, const engraving::InstrumentTrackIdSet& tracks) const = 0;
 
     virtual void triggerEventsForItems(const std::vector<const engraving::EngravingItem*>& items, muse::mpe::duration_t duration,
                                        bool flushSound) = 0;
