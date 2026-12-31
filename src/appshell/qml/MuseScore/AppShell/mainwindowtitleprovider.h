@@ -64,6 +64,6 @@ private:
 
     QString m_title;
     QString m_filePath;
-    bool m_fileModified;
+    bool m_fileModified = false;
 };
 }
