@@ -43,6 +43,7 @@ using namespace mu::engraving;
 
 namespace mu::iex::guitarpro {
 static std::vector<Chord*> createGraceChords(Chord* chord, const grace_segment_map_t& bendInfo);
+static void reindexGraceNotes(Chord* chord);
 static void createSlightBends(const BendDataContext& bendDataCtx, Score* score);
 static void createPreBends(const BendDataContext& bendDataCtx, Score* score);
 static void createPreDives(const DiveDataContext& diveDataCtx, Score* score);
@@ -155,6 +156,14 @@ static void createPreBends(const BendDataContext& bendDataCtx, mu::engraving::Sc
     }
 }
 
+static void reindexGraceNotes(Chord* chord)
+{
+    int gi = 0;
+    for (Chord* c : chord->graceNotes()) {
+        c->setGraceIndex(gi++);
+    }
+}
+
 static Chord* createGraceAfterChord(Chord* parent)
 {
     Chord* graceChord = Factory::createChord(parent->score()->dummy());
@@ -249,6 +258,8 @@ static void createGraceAfterNotes(const GraceAfterTrackMap& data, GuitarBendType
 
                     currentNote = graceNote;
                 }
+
+                reindexGraceNotes(mainNote->chord());
 
                 if (lastGraceData.shouldMoveTie) {
                     Tie* tieFor = mainNote->tieFor();
